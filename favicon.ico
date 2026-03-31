@@ -1,0 +1,228 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { LogOut, Edit2, Package, Heart, Settings } from "lucide-react";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+
+export default function Profile() {
+  const { user, logout, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({
+    name: user?.name || "",
+    email: user?.email || "",
+  });
+
+  if (!isAuthenticated || !user) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col">
+        <Header />
+        <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-center py-16">
+            <h1 className="text-4xl font-bold text-primary mb-4">
+              Please Sign In
+            </h1>
+            <p className="text-lg text-muted-foreground mb-8">
+              You need to be signed in to view your profile
+            </p>
+            <Link to="/login">
+              <Button className="bg-primary hover:bg-primary/90 text-white">
+                Go to Login
+              </Button>
+            </Link>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const handleLogout = () => {
+    logout();
+    toast.success("Logged out successfully");
+    navigate("/");
+  };
+
+  const handleSaveProfile = () => {
+    if (!editData.name || !editData.email) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    toast.success("Profile updated successfully");
+    setIsEditing(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <Header />
+
+      <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+        <h1 className="text-4xl font-bold text-primary mb-8">My Account</h1>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Sidebar */}
+          <div className="space-y-6">
+            {/* Profile Card */}
+            <div className="bg-gradient-to-br from-primary to-[hsl(217.2,32.6%,27.5%)] rounded-lg p-6 text-white">
+              <div className="w-20 h-20 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-3xl font-bold text-accent">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <h2 className="text-2xl font-bold text-center mb-1">
+                {user.name}
+              </h2>
+              <p className="text-gray-200 text-center text-sm">{user.email}</p>
+            </div>
+
+            {/* Menu */}
+            <div className="bg-gray-50 rounded-lg border border-border overflow-hidden">
+              <button className="w-full text-left px-6 py-4 hover:bg-gray-100 transition-colors flex items-center gap-3 border-b border-border">
+                <Package className="w-5 h-5 text-accent" />
+                <span className="font-semibold text-foreground">Orders</span>
+              </button>
+              <button className="w-full text-left px-6 py-4 hover:bg-gray-100 transition-colors flex items-center gap-3 border-b border-border">
+                <Heart className="w-5 h-5 text-accent" />
+                <span className="font-semibold text-foreground">Wishlist</span>
+              </button>
+              <button className="w-full text-left px-6 py-4 hover:bg-gray-100 transition-colors flex items-center gap-3 border-b border-border">
+                <Settings className="w-5 h-5 text-accent" />
+                <span className="font-semibold text-foreground">Settings</span>
+              </button>
+              <button
+                onClick={handleLogout}
+                className="w-full text-left px-6 py-4 hover:bg-red-50 transition-colors flex items-center gap-3 text-red-600"
+              >
+                <LogOut className="w-5 h-5" />
+                <span className="font-semibold">Logout</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Personal Information */}
+            <div className="bg-gray-50 rounded-lg border border-border p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-primary">
+                  Personal Information
+                </h2>
+                <button
+                  onClick={() => setIsEditing(!isEditing)}
+                  className="flex items-center gap-2 text-accent hover:text-primary transition-colors"
+                >
+                  <Edit2 className="w-4 h-4" />
+                  {isEditing ? "Cancel" : "Edit"}
+                </button>
+              </div>
+
+              {isEditing ? (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editData.name}
+                      onChange={(e) =>
+                        setEditData((prev) => ({
+                          ...prev,
+                          name: e.target.value,
+                        }))
+                      }
+                      className="w-full px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      value={editData.email}
+                      onChange={(e) =>
+                        setEditData((prev) => ({
+                          ...prev,
+                          email: e.target.value,
+                        }))
+                      }
+                      className="w-full px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                    />
+                  </div>
+                  <div className="flex gap-3">
+                    <Button
+                      onClick={handleSaveProfile}
+                      className="flex-1 bg-accent hover:bg-opacity-90 text-primary font-semibold"
+                    >
+                      Save Changes
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsEditing(false)}
+                      className="flex-1"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm text-muted-foreground">
+                      Full Name
+                    </label>
+                    <p className="text-lg font-semibold text-foreground">
+                      {user.name}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm text-muted-foreground">
+                      Email Address
+                    </label>
+                    <p className="text-lg font-semibold text-foreground">
+                      {user.email}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Addresses */}
+            <div className="bg-gray-50 rounded-lg border border-border p-6">
+              <h2 className="text-2xl font-bold text-primary mb-6">Addresses</h2>
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                <p className="text-muted-foreground mb-4">
+                  No addresses saved yet
+                </p>
+                <Button variant="outline">Add Address</Button>
+              </div>
+            </div>
+
+            {/* Orders */}
+            <div className="bg-gray-50 rounded-lg border border-border p-6">
+              <h2 className="text-2xl font-bold text-primary mb-6">
+                Recent Orders
+              </h2>
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                <p className="text-muted-foreground mb-4">
+                  You haven't placed any orders yet
+                </p>
+                <Link to="/products">
+                  <Button className="bg-primary hover:bg-primary/90 text-white">
+                    Start Shopping
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}

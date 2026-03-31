@@ -1,0 +1,220 @@
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, Star, Truck, Shield, RotateCcw } from "lucide-react";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+
+const FEATURED_PRODUCTS = [
+  {
+    id: 1,
+    name: "Premium Leather Wallet",
+    price: "$89.99",
+    image:
+      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=300&h=300&fit=crop",
+    rating: 4.8,
+    reviews: 124,
+  },
+  {
+    id: 2,
+    name: "Luxury Watch",
+    price: "$299.99",
+    image:
+      "https://images.unsplash.com/photo-1579809322190-487f1e7270d9?w=300&h=300&fit=crop",
+    rating: 4.9,
+    reviews: 89,
+  },
+  {
+    id: 3,
+    name: "Designer Sunglasses",
+    price: "$199.99",
+    image:
+      "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=300&h=300&fit=crop",
+    rating: 4.7,
+    reviews: 156,
+  },
+  {
+    id: 4,
+    name: "Premium Backpack",
+    price: "$149.99",
+    image:
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=300&h=300&fit=crop",
+    rating: 4.8,
+    reviews: 203,
+  },
+];
+
+export default function Index() {
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <Header />
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-r from-primary to-[hsl(217.2,32.6%,27.5%)] py-20 md:py-32 px-4">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div className="text-white">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+              Discover Luxury, Curated for You
+            </h1>
+            <p className="text-lg text-gray-100 mb-8 max-w-md">
+              Explore our handpicked collection of premium products from the
+              world's finest brands.
+            </p>
+            <Link to="/products">
+              <Button
+                size="lg"
+                className="bg-accent hover:bg-opacity-90 text-primary font-semibold"
+              >
+                Shop Now
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </Link>
+          </div>
+          <div className="hidden md:block">
+            <div className="relative w-full h-96 bg-gradient-to-br from-accent/20 to-white/10 rounded-lg overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=500&h=500&fit=crop"
+                alt="Premium products"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-12 md:py-16 px-4 bg-gray-50">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="text-center p-6">
+            <div className="w-12 h-12 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Truck className="w-6 h-6 text-accent" />
+            </div>
+            <h3 className="font-semibold text-primary mb-2">Free Shipping</h3>
+            <p className="text-sm text-muted-foreground">
+              On orders over $100. Delivery in 3-5 business days.
+            </p>
+          </div>
+          <div className="text-center p-6">
+            <div className="w-12 h-12 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Shield className="w-6 h-6 text-accent" />
+            </div>
+            <h3 className="font-semibold text-primary mb-2">Secure Payment</h3>
+            <p className="text-sm text-muted-foreground">
+              100% secure transactions with SSL encryption.
+            </p>
+          </div>
+          <div className="text-center p-6">
+            <div className="w-12 h-12 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <RotateCcw className="w-6 h-6 text-accent" />
+            </div>
+            <h3 className="font-semibold text-primary mb-2">Easy Returns</h3>
+            <p className="text-sm text-muted-foreground">
+              30-day return policy for your peace of mind.
+            </p>
+          </div>
+          <div className="text-center p-6">
+            <div className="w-12 h-12 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Star className="w-6 h-6 text-accent" />
+            </div>
+            <h3 className="font-semibold text-primary mb-2">Premium Quality</h3>
+            <p className="text-sm text-muted-foreground">
+              Authentic products from trusted global brands.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Products Section */}
+      <section className="py-12 md:py-16 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">
+              Featured Collection
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Handpicked selections from our premium collection
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {FEATURED_PRODUCTS.map((product) => (
+              <Link key={product.id} to={`/products/${product.id}`}>
+                <div className="group cursor-pointer">
+                  <div className="relative overflow-hidden bg-gray-100 rounded-lg mb-4 h-64">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    />
+                    <div className="absolute top-3 right-3 bg-accent text-primary px-3 py-1 rounded-full text-sm font-semibold">
+                      New
+                    </div>
+                  </div>
+                  <h3 className="font-semibold text-primary mb-2 group-hover:text-accent transition-colors">
+                    {product.name}
+                  </h3>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${
+                            i < Math.floor(product.rating)
+                              ? "fill-accent text-accent"
+                              : "text-gray-300"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      ({product.reviews})
+                    </span>
+                  </div>
+                  <p className="text-2xl font-bold text-accent">
+                    {product.price}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <div className="text-center mt-12">
+            <Link to="/products">
+              <Button
+                size="lg"
+                className="bg-primary hover:bg-primary/90 text-white"
+              >
+                View All Products
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter Section */}
+      <section className="py-12 md:py-16 px-4 bg-gradient-to-r from-primary to-[hsl(217.2,32.6%,27.5%)]">
+        <div className="max-w-2xl mx-auto text-center text-white">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            Subscribe to Our Newsletter
+          </h2>
+          <p className="text-lg text-gray-100 mb-8">
+            Get exclusive offers, early access to new collections, and insider
+            tips delivered to your inbox.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              className="flex-1 px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder:text-gray-400 focus:outline-none focus:border-accent"
+            />
+            <Button className="bg-accent hover:bg-opacity-90 text-primary font-semibold">
+              Subscribe
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}

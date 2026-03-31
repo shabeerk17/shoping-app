@@ -1,0 +1,386 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Check } from "lucide-react";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { useCart } from "@/contexts/CartContext";
+import { toast } from "sonner";
+
+export default function Checkout() {
+  const { items, getTotalPrice, clearCart } = useCart();
+  const navigate = useNavigate();
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
+
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
+    state: "",
+    zipCode: "",
+    cardNumber: "",
+    expiryDate: "",
+    cvv: "",
+  });
+
+  const subtotal = getTotalPrice();
+  const shipping = items.length > 0 ? (subtotal >= 100 ? 0 : 10) : 0;
+  const tax = subtotal * 0.1;
+  const total = subtotal + shipping + tax;
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const validateForm = () => {
+    const requiredFields = [
+      "firstName",
+      "lastName",
+      "email",
+      "phone",
+      "address",
+      "city",
+      "state",
+      "zipCode",
+      "cardNumber",
+      "expiryDate",
+      "cvv",
+    ];
+
+    for (const field of requiredFields) {
+      if (!formData[field as keyof typeof formData]) {
+        toast.error(`Please fill in ${field}`);
+        return false;
+      }
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
+      toast.error("Please enter a valid email");
+      return false;
+    }
+
+    if (formData.cardNumber.replace(/\s/g, "").length !== 16) {
+      toast.error("Card number must be 16 digits");
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateForm()) return;
+
+    setIsProcessing(true);
+
+    // Simulate payment processing
+    setTimeout(() => {
+      setOrderPlaced(true);
+      clearCart();
+      toast.success("Order placed successfully!");
+
+      setTimeout(() => {
+        navigate("/");
+      }, 3000);
+    }, 2000);
+  };
+
+  if (items.length === 0 && !orderPlaced) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col">
+        <Header />
+        <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-center py-16">
+            <h1 className="text-4xl font-bold text-primary mb-4">
+              Your cart is empty
+            </h1>
+            <p className="text-lg text-muted-foreground mb-8">
+              Add items to your cart before checking out
+            </p>
+            <Link to="/products">
+              <Button className="bg-primary hover:bg-primary/90 text-white">
+                Continue Shopping
+              </Button>
+            </Link>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (orderPlaced) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col">
+        <Header />
+        <div className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-center py-16">
+            <div className="flex justify-center mb-6">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                <Check className="w-8 h-8 text-green-600" />
+              </div>
+            </div>
+            <h1 className="text-4xl font-bold text-primary mb-4">
+              Order Confirmed!
+            </h1>
+            <p className="text-lg text-muted-foreground mb-2">
+              Thank you for your purchase.
+            </p>
+            <p className="text-muted-foreground mb-8">
+              You will receive a confirmation email shortly. Your order will be
+              shipped within 2-3 business days.
+            </p>
+
+            <div className="bg-gray-50 rounded-lg p-8 mb-8 border border-border">
+              <h2 className="text-xl font-semibold text-primary mb-4">
+                Order Details
+              </h2>
+              <div className="text-left space-y-3">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Order Number:</span>
+                  <span className="font-semibold text-primary">
+                    #{Math.random().toString(36).substr(2, 9).toUpperCase()}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Items:</span>
+                  <span className="font-semibold text-primary">
+                    {items.reduce((sum, item) => sum + item.quantity, 0)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Total Amount:</span>
+                  <span className="font-semibold text-accent text-lg">
+                    ${total.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p className="text-sm text-muted-foreground mb-6">
+              Redirecting to home page in 3 seconds...
+            </p>
+
+            <Link to="/">
+              <Button className="bg-primary hover:bg-primary/90 text-white">
+                Return to Home
+              </Button>
+            </Link>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <Header />
+
+      <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+        <Link
+          to="/cart"
+          className="inline-flex items-center gap-2 text-accent hover:text-primary transition-colors mb-8"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          Back to Cart
+        </Link>
+
+        <h1 className="text-4xl font-bold text-primary mb-8">Checkout</h1>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Checkout Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="lg:col-span-2 space-y-6"
+          >
+            {/* Shipping Information */}
+            <div className="bg-gray-50 rounded-lg p-6 border border-border">
+              <h2 className="text-2xl font-bold text-primary mb-4">
+                Shipping Information
+              </h2>
+              <div className="grid grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  name="firstName"
+                  placeholder="First Name"
+                  value={formData.firstName}
+                  onChange={handleInputChange}
+                  className="px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+                <input
+                  type="text"
+                  name="lastName"
+                  placeholder="Last Name"
+                  value={formData.lastName}
+                  onChange={handleInputChange}
+                  className="px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Email Address"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  className="col-span-2 px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="Phone Number"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  className="col-span-2 px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+                <input
+                  type="text"
+                  name="address"
+                  placeholder="Street Address"
+                  value={formData.address}
+                  onChange={handleInputChange}
+                  className="col-span-2 px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+                <input
+                  type="text"
+                  name="city"
+                  placeholder="City"
+                  value={formData.city}
+                  onChange={handleInputChange}
+                  className="px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+                <input
+                  type="text"
+                  name="state"
+                  placeholder="State"
+                  value={formData.state}
+                  onChange={handleInputChange}
+                  className="px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+                <input
+                  type="text"
+                  name="zipCode"
+                  placeholder="ZIP Code"
+                  value={formData.zipCode}
+                  onChange={handleInputChange}
+                  className="px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+              </div>
+            </div>
+
+            {/* Payment Information */}
+            <div className="bg-gray-50 rounded-lg p-6 border border-border">
+              <h2 className="text-2xl font-bold text-primary mb-4">
+                Payment Information
+              </h2>
+              <div className="space-y-4">
+                <input
+                  type="text"
+                  name="cardNumber"
+                  placeholder="Card Number (16 digits)"
+                  value={formData.cardNumber}
+                  onChange={handleInputChange}
+                  maxLength="19"
+                  className="w-full px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                />
+                <div className="grid grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    name="expiryDate"
+                    placeholder="MM/YY"
+                    value={formData.expiryDate}
+                    onChange={handleInputChange}
+                    maxLength="5"
+                    className="px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                  />
+                  <input
+                    type="text"
+                    name="cvv"
+                    placeholder="CVV"
+                    value={formData.cvv}
+                    onChange={handleInputChange}
+                    maxLength="4"
+                    className="px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={isProcessing}
+              className="w-full bg-accent hover:bg-opacity-90 text-primary font-semibold py-6 text-lg"
+            >
+              {isProcessing ? "Processing Payment..." : "Place Order"}
+            </Button>
+          </form>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-1">
+            <div className="bg-gray-50 rounded-lg p-6 sticky top-20 border border-border">
+              <h2 className="text-2xl font-bold text-primary mb-6">
+                Order Summary
+              </h2>
+
+              <div className="space-y-4 mb-6 pb-6 border-b border-border max-h-96 overflow-y-auto">
+                {items.map((item) => (
+                  <div key={item.id} className="flex justify-between text-sm">
+                    <div>
+                      <p className="font-semibold text-foreground">
+                        {item.name}
+                      </p>
+                      <p className="text-muted-foreground">
+                        Qty: {item.quantity}
+                      </p>
+                    </div>
+                    <p className="font-semibold text-primary">
+                      ${(item.price * item.quantity).toFixed(2)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-3 mb-6">
+                <div className="flex justify-between text-foreground">
+                  <span>Subtotal</span>
+                  <span>${subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-foreground">
+                  <span>Shipping</span>
+                  <span>
+                    {shipping === 0 ? (
+                      <span className="text-green-600 font-semibold">Free</span>
+                    ) : (
+                      `$${shipping.toFixed(2)}`
+                    )}
+                  </span>
+                </div>
+                <div className="flex justify-between text-foreground">
+                  <span>Tax (10%)</span>
+                  <span>${tax.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <div className="border-t border-border pt-4 flex justify-between items-center">
+                <span className="text-lg font-bold text-primary">Total</span>
+                <span className="text-3xl font-bold text-accent">
+                  ${total.toFixed(2)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}

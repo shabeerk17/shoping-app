@@ -1,0 +1,513 @@
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Star, Minus, Plus, Truck, Shield, RotateCcw, ThumbsUp } from "lucide-react";
+import { useCart } from "@/contexts/CartContext";
+import { useReviews } from "@/contexts/ReviewsContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+
+// Sample product data
+const PRODUCTS: Record<
+  number,
+  {
+    id: number;
+    name: string;
+    price: number;
+    image: string;
+    rating: number;
+    reviews: number;
+    category: string;
+    description: string;
+    specifications: string[];
+  }
+> = {
+  1: {
+    id: 1,
+    name: "Premium Leather Wallet",
+    price: 89.99,
+    image:
+      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&h=800&fit=crop",
+    rating: 4.8,
+    reviews: 124,
+    category: "Accessories",
+    description:
+      "Handcrafted premium leather wallet with RFID protection. Features multiple card slots, bill compartments, and a coin pocket. Made from genuine Italian leather that ages beautifully.",
+    specifications: [
+      "Material: 100% Genuine Italian Leather",
+      "Dimensions: 4.3\" x 3.3\" x 0.8\"",
+      "Weight: 150g",
+      "RFID Protected",
+      "Handcrafted in Italy",
+    ],
+  },
+  2: {
+    id: 2,
+    name: "Luxury Watch",
+    price: 299.99,
+    image:
+      "https://images.unsplash.com/photo-1579809322190-487f1e7270d9?w=800&h=800&fit=crop",
+    rating: 4.9,
+    reviews: 89,
+    category: "Watches",
+    description:
+      "Swiss-made luxury watch with precision movement and sapphire crystal. Water-resistant to 100m with premium leather strap and stainless steel case.",
+    specifications: [
+      "Movement: Swiss Quartz",
+      "Case: Stainless Steel",
+      "Water Resistance: 100m",
+      "Crystal: Sapphire",
+      "Strap: Premium Leather",
+    ],
+  },
+  3: {
+    id: 3,
+    name: "Designer Sunglasses",
+    price: 199.99,
+    image:
+      "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800&h=800&fit=crop",
+    rating: 4.7,
+    reviews: 156,
+    category: "Eyewear",
+    description:
+      "Iconic designer sunglasses with 100% UV protection. Lightweight titanium frame with polarized lenses for optimal clarity and style.",
+    specifications: [
+      "Frame: Titanium Alloy",
+      "Lenses: Polarized",
+      "UV Protection: 100%",
+      "Weight: 28g",
+      "Made in France",
+    ],
+  },
+  4: {
+    id: 4,
+    name: "Premium Backpack",
+    price: 149.99,
+    image:
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&h=800&fit=crop",
+    rating: 4.8,
+    reviews: 203,
+    category: "Bags",
+    description:
+      "Versatile premium backpack with multiple compartments and weather-resistant material. Perfect for travel, work, or daily use.",
+    specifications: [
+      "Material: Water-resistant Nylon",
+      "Capacity: 30L",
+      "Dimensions: 18\" x 12\" x 8\"",
+      "Laptop Compartment: Yes",
+      "Warranty: Lifetime",
+    ],
+  },
+};
+
+export default function ProductDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const { getProductReviews, addReview, markHelpful } = useReviews();
+  const { isAuthenticated, user } = useAuth();
+  const [quantity, setQuantity] = useState(1);
+  const [isReviewFormOpen, setIsReviewFormOpen] = useState(false);
+  const [reviewForm, setReviewForm] = useState({
+    rating: 5,
+    title: "",
+    content: "",
+  });
+
+  const productId = parseInt(id || "1");
+  const product = PRODUCTS[productId];
+
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col">
+        <Header />
+        <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
+          <Link
+            to="/products"
+            className="inline-flex items-center gap-2 text-accent hover:text-primary transition-colors mb-8"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            Back to Products
+          </Link>
+          <div className="text-center py-16">
+            <h1 className="text-4xl font-bold text-primary mb-4">
+              Product Not Found
+            </h1>
+            <p className="text-lg text-muted-foreground mb-8">
+              The product you're looking for doesn't exist.
+            </p>
+            <Link to="/products">
+              <Button className="bg-primary hover:bg-primary/90 text-white">
+                Back to Shopping
+              </Button>
+            </Link>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const handleAddToCart = () => {
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+    });
+    toast.success(`Added ${quantity} item(s) to cart!`);
+    setQuantity(1);
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <Header />
+
+      <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+        <Link
+          to="/products"
+          className="inline-flex items-center gap-2 text-accent hover:text-primary transition-colors mb-8"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          Back to Products
+        </Link>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+          {/* Image */}
+          <div className="bg-gray-100 rounded-lg overflow-hidden h-96 md:h-full">
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          {/* Details */}
+          <div>
+            <p className="text-sm text-muted-foreground font-medium mb-2">
+              {product.category}
+            </p>
+            <h1 className="text-4xl font-bold text-primary mb-4">
+              {product.name}
+            </h1>
+
+            {/* Rating */}
+            <div className="flex items-center gap-3 mb-6">
+              <div className="flex items-center">
+                {[...Array(5)].map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`w-5 h-5 ${
+                      i < Math.floor(product.rating)
+                        ? "fill-accent text-accent"
+                        : "text-gray-300"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-sm text-muted-foreground">
+                {product.rating} ({product.reviews} reviews)
+              </span>
+            </div>
+
+            {/* Price */}
+            <p className="text-4xl font-bold text-accent mb-6">
+              ${product.price.toFixed(2)}
+            </p>
+
+            {/* Description */}
+            <p className="text-foreground mb-6 leading-relaxed">
+              {product.description}
+            </p>
+
+            {/* Specifications */}
+            <div className="bg-gray-50 rounded-lg p-6 mb-6">
+              <h3 className="font-semibold text-primary mb-3">
+                Specifications
+              </h3>
+              <ul className="space-y-2">
+                {product.specifications.map((spec, idx) => (
+                  <li key={idx} className="text-sm text-foreground">
+                    • {spec}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Quantity Selector */}
+            <div className="flex items-center gap-4 mb-6">
+              <span className="font-semibold text-primary">Quantity:</span>
+              <div className="flex items-center border border-border rounded-lg">
+                <button
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  className="p-2 hover:bg-gray-50 transition-colors"
+                >
+                  <Minus className="w-4 h-4 text-foreground" />
+                </button>
+                <input
+                  type="number"
+                  min="1"
+                  value={quantity}
+                  onChange={(e) =>
+                    setQuantity(Math.max(1, parseInt(e.target.value) || 1))
+                  }
+                  className="w-12 text-center border-x border-border focus:outline-none"
+                />
+                <button
+                  onClick={() => setQuantity(quantity + 1)}
+                  className="p-2 hover:bg-gray-50 transition-colors"
+                >
+                  <Plus className="w-4 h-4 text-foreground" />
+                </button>
+              </div>
+            </div>
+
+            {/* Add to Cart Button */}
+            <div className="flex gap-4 mb-8">
+              <Button
+                onClick={handleAddToCart}
+                className="flex-1 bg-accent hover:bg-opacity-90 text-primary font-semibold py-6 text-lg"
+              >
+                Add to Cart
+              </Button>
+              <Button
+                variant="outline"
+                className="px-6 py-6"
+                onClick={() => navigate("/cart")}
+              >
+                View Cart
+              </Button>
+            </div>
+
+            {/* Benefits */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-border">
+              <div className="flex gap-3">
+                <Truck className="w-5 h-5 text-accent flex-shrink-0" />
+                <div>
+                  <p className="font-semibold text-sm text-primary">
+                    Free Shipping
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    On orders over $100
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <Shield className="w-5 h-5 text-accent flex-shrink-0" />
+                <div>
+                  <p className="font-semibold text-sm text-primary">
+                    Secure Payment
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    SSL encrypted
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <RotateCcw className="w-5 h-5 text-accent flex-shrink-0" />
+                <div>
+                  <p className="font-semibold text-sm text-primary">
+                    Easy Returns
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    30-day guarantee
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="mt-16 pt-12 border-t border-border">
+          <h2 className="text-3xl font-bold text-primary mb-8">Customer Reviews</h2>
+
+          {/* Reviews List */}
+          <div className="space-y-6 mb-12">
+            {getProductReviews(product.id).length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">
+                No reviews yet. Be the first to review this product!
+              </p>
+            ) : (
+              getProductReviews(product.id).map((review) => (
+                <div key={review.id} className="border border-border rounded-lg p-6">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-4 h-4 ${
+                              i < review.rating
+                                ? "fill-accent text-accent"
+                                : "text-gray-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <h3 className="font-semibold text-primary text-lg">
+                        {review.title}
+                      </h3>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {review.date}
+                    </span>
+                  </div>
+                  <p className="text-foreground mb-3">{review.content}</p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-muted-foreground">
+                      By <span className="font-semibold">{review.author}</span>
+                    </p>
+                    <button
+                      onClick={() => {
+                        markHelpful(review.id);
+                        toast.success("Marked as helpful!");
+                      }}
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors"
+                    >
+                      <ThumbsUp className="w-4 h-4" />
+                      Helpful ({review.helpful})
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Review Form */}
+          {isAuthenticated ? (
+            <div className="bg-gray-50 rounded-lg border border-border p-6">
+              <h3 className="text-xl font-bold text-primary mb-6">
+                {isReviewFormOpen ? "Write Your Review" : "Share Your Experience"}
+              </h3>
+
+              {!isReviewFormOpen ? (
+                <Button
+                  onClick={() => setIsReviewFormOpen(true)}
+                  className="bg-accent hover:bg-opacity-90 text-primary font-semibold"
+                >
+                  Write a Review
+                </Button>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!reviewForm.title || !reviewForm.content) {
+                      toast.error("Please fill in all fields");
+                      return;
+                    }
+                    addReview({
+                      productId: product.id,
+                      author: user.name,
+                      rating: reviewForm.rating,
+                      title: reviewForm.title,
+                      content: reviewForm.content,
+                      helpful: 0,
+                    });
+                    toast.success("Review posted successfully!");
+                    setReviewForm({ rating: 5, title: "", content: "" });
+                    setIsReviewFormOpen(false);
+                  }}
+                  className="space-y-4"
+                >
+                  {/* Rating */}
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Rating
+                    </label>
+                    <div className="flex items-center gap-2">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setReviewForm((prev) => ({ ...prev, rating: star }))}
+                          className="transition-transform hover:scale-110"
+                        >
+                          <Star
+                            className={`w-6 h-6 ${
+                              star <= reviewForm.rating
+                                ? "fill-accent text-accent"
+                                : "text-gray-300"
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Title */}
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Review Title
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Summarize your experience"
+                      value={reviewForm.title}
+                      onChange={(e) =>
+                        setReviewForm((prev) => ({ ...prev, title: e.target.value }))
+                      }
+                      className="w-full px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent"
+                    />
+                  </div>
+
+                  {/* Content */}
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Your Review
+                    </label>
+                    <textarea
+                      placeholder="Share your experience with this product..."
+                      value={reviewForm.content}
+                      onChange={(e) =>
+                        setReviewForm((prev) => ({ ...prev, content: e.target.value }))
+                      }
+                      rows={4}
+                      className="w-full px-4 py-3 border border-border rounded-lg focus:outline-none focus:border-accent resize-none"
+                    />
+                  </div>
+
+                  {/* Buttons */}
+                  <div className="flex gap-3">
+                    <Button
+                      type="submit"
+                      className="flex-1 bg-accent hover:bg-opacity-90 text-primary font-semibold"
+                    >
+                      Post Review
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setIsReviewFormOpen(false);
+                        setReviewForm({ rating: 5, title: "", content: "" });
+                      }}
+                      className="flex-1"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </div>
+          ) : (
+            <div className="bg-gray-50 rounded-lg border border-border p-6 text-center">
+              <p className="text-muted-foreground mb-4">
+                Sign in to write a review
+              </p>
+              <Link to="/login">
+                <Button className="bg-primary hover:bg-primary/90 text-white">
+                  Sign In to Review
+                </Button>
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}
